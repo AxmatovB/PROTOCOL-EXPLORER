@@ -1,0 +1,9 @@
+services:
+  protocol-explorer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: protocol-explorer
+    restart: unless-stopped
+    ports:
+      - "2025:2025"
