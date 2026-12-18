@@ -161,7 +161,7 @@ Tezda koʻrib chiqish uchun:
 ```bash
 python3 -m http.server 8080
 # yoki
-npx serve -s .
+npx serve -s . -l 8080
 ```
 
 Keyin http://localhost:8080 ni oching. `python3 -m http.server` SPA fallback qilmaydi, shuning uchun bosh sahifadan boshqa manzilni toʻgʻridan-toʻgʻri ochsangiz 404 chiqadi. Ishchi server uchun Nginx yoki Dockerʼdan foydalaning.
