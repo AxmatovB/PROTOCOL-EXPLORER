@@ -1,0 +1,5 @@
+# Docker build kontekstiga kerak bo'lmagan fayllar (obrazni tezroq quradi)
+.git
+.github
+docs
+scripts
