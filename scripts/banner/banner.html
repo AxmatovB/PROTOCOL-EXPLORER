@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  README banneri: docs/images/banner.png shu sahifadan olinadi.
+  Brauzerda ochib koʻrish mumkin; PNG yaratish: node scripts/banner/render.mjs
+  Shrift va ranglar ilovaning oʻzidan: Iosevka (app/assets) va asosiy koʻk #0a78f5.
+-->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Protocol Explorer banner</title>
+<style>
+  @font-face { font-family: Iosevka; font-weight: 400; src: url("../../app/assets/iosevka-400-DnzhOSIo.woff2") format("woff2"); }
+  @font-face { font-family: Iosevka; font-weight: 500; src: url("../../app/assets/iosevka-500-C4FA_zML.woff2") format("woff2"); }
+  html, body { margin: 0; background: #050a18; }
+  #banner { position: relative; width: 1280px; height: 400px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; image-rendering: pixelated; }
+  .panel {
+    position: absolute; left: 56px; bottom: 58px; width: 690px;
+    padding: 34px 40px 32px;
+    border-radius: 18px;
+    background: rgba(6, 12, 28, 0.62);
+    border: 1px solid rgba(160, 200, 255, 0.10);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    font-family: Iosevka, ui-monospace, monospace;
+  }
+  h1 { margin: 0; font-weight: 400; font-size: 76px; line-height: 1; letter-spacing: -1px; color: #eef4ff; }
+  p  { margin: 20px 0 0; font-weight: 400; font-size: 21px; color: #8fc2ff; letter-spacing: 0.2px; }
+  .dot { color: #3f6fae; padding: 0 6px; }
+</style>
+</head>
+<body>
+<div id="banner">
+  <canvas id="bg" width="320" height="100" style="width:1280px;height:400px"></canvas>
+  <div class="panel">
+    <h1>Protocol Explorer</h1>
+    <p>Internet protokollari paketma-paket<span class="dot">·</span>39 protokol<span class="dot">·</span>22 til</p>
+  </div>
+</div>
+<script>
+  // Fon: diagonal toʻlqinlar + shovqin, 4x4 Bayer usulida piksel-dither qilingan.
+  // Rang palitrasi ilovaning koʻk rangidan (#0a78f5) olingan.
+  const palette = ["#040814", "#071330", "#0a2252", "#0b3a86", "#0a5ccc", "#0a78f5", "#3d93ff", "#7cbcff"];
+  const rgb = palette.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+
+  // Kichik, takrorlanadigan shovqin (seed oʻzgarmas, shuning uchun banner har safar bir xil chiqadi)
+  let seed = 1805;
+  const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const G = 64, grid = Array.from({ length: G * G }, rand);
+  const smooth = t => t * t * (3 - 2 * t);
+  function noise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = smooth(x - xi), yf = smooth(y - yi);
+    const g = (a, b) => grid[((b % G + G) % G) * G + ((a % G + G) % G)];
+    const top = g(xi, yi) + (g(xi + 1, yi) - g(xi, yi)) * xf;
+    const bot = g(xi, yi + 1) + (g(xi + 1, yi + 1) - g(xi, yi + 1)) * xf;
+    return top + (bot - top) * yf;
+  }
+  const fbm = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15;
+
+  const c = document.getElementById("bg"), ctx = c.getContext("2d");
+  const img = ctx.createImageData(c.width, c.height);
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      const u = x / c.width, v = y / c.height;
+      const warp = fbm(u * 3.2, v * 3.2) * 2.4;
+      const d = u * 2.2 - v * 2.4 + warp;                 // diagonal yoʻnalish
+      let f = 0.5 + 0.5 * Math.sin(d * 4.2);              // toʻlqinlar
+      f = Math.pow(f, 1.6) * (0.55 + 0.75 * fbm(u * 5 + 7, v * 5));
+      f *= 0.55 + 0.6 * u;                                 // oʻng tomon yorqinroq
+      const t = Math.min(0.999, Math.max(0, f)) * (palette.length - 1);
+      const i = Math.floor(t), frac = t - i;
+      const idx = frac > bayer[(y % 4) * 4 + (x % 4)] ? Math.min(i + 1, palette.length - 1) : i;
+      const o = (y * c.width + x) * 4;
+      [img.data[o], img.data[o + 1], img.data[o + 2]] = rgb[idx];
+      img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+</script>
+</body>
+</html>

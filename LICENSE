@@ -27,15 +27,16 @@ Scope of this license
 The MIT License above applies ONLY to the files added to this repository by
 Axmatov Boburjon:
 
-  Dockerfile, docker-compose.yml, nginx.conf, .dockerignore,
-  scripts/, docs/, README.md
+  Dockerfile, docker-compose.yml, .dockerignore, docker/,
+  scripts/, docs/, README.md, README.ru.md
 
 It does NOT apply to the Protocol Explorer web application itself:
 
-  index.html, assets/, favicon.ico, favicon.svg, apple-touch-icon.png,
-  icon-192.png, icon-512.png, site.webmanifest, robots.txt
+  everything in app/ (index.html, assets/, favicon.ico, favicon.svg,
+  apple-touch-icon.png, icon-192.png, icon-512.png, site.webmanifest,
+  robots.txt)
 
 The Protocol Explorer application was created by Dilum Sanjaya
 (https://protocol-explorer-alpha.vercel.app). All rights to it remain with
-its author. The Uzbek translation in assets/uz-*.js is a translation of that
+its author. The Uzbek translation in app/assets/uz-*.js is a translation of that
 application's text and is provided on the same terms as the application.

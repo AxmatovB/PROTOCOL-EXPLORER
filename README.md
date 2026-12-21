@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Protocol Explorer — internet qanday ishlashini paketma-paket oʻrganing" width="100%">
+  <b>Oʻzbekcha</b> · <a href="README.ru.md">Русский</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/banner.png" alt="Protocol Explorer — internet protokollari paketma-paket" width="100%">
 </p>
 
 <p align="center">
@@ -8,6 +12,7 @@
 </p>
 
 <p align="center">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-0a78f5">
   <img alt="39 protokol" src="https://img.shields.io/badge/protokollar-39-4f7cff">
   <img alt="22 til" src="https://img.shields.io/badge/tillar-22-4f7cff">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-nginx%3A1.31--alpine-2496ED?logo=docker&logoColor=white">
@@ -40,17 +45,18 @@
 | **Ilova muallifi** | [Dilum Sanjaya](https://x.com/DilumSanjaya) |
 | **Asl sayt** | <https://protocol-explorer-alpha.vercel.app> |
 | **Bu repozitoriy** | Ilovaning build qilingan (tayyor) nusxasi + oʻzbekcha tarjima + Docker/Nginx sozlamalari |
-| **Manba kod** | Bu repoda yoʻq: faqat Vite bilan yigʻilgan natija (`index.html` va `assets/`) bor |
+| **Manba kod** | Bu repoda yoʻq: faqat Vite bilan yigʻilgan natija (`app/` papkasi) bor |
 
 ### Bu nusxada nimalar qilingan
 
 - **Oʻzbekcha tarjima toʻldirildi.** Ilgari 599 ta matn inglizcha yoki yarim inglizcha qolgan edi, ular tarjima qilindi. Butun tarjimada `oʻ`/`gʻ` va tutuq belgisi (`ʼ`) yagona, toʻgʻri koʻrinishga keltirildi.
-- **Docker obrazi `.git` papkasini ochib bermaydi.** Avvalgi `Dockerfile` hamma narsani (`COPY . .`) koʻchirardi, natijada `/.git/config` va butun git tarixi brauzerdan yuklab olinardi. Endi faqat sayt fayllari koʻchiriladi.
+- **Docker obrazi `.git` papkasini ochib bermaydi.** Avvalgi `Dockerfile` hamma narsani (`COPY . .`) koʻchirardi, natijada `/.git/config` va butun git tarixi brauzerdan yuklab olinardi. Endi obrazga faqat `app/` papkasi tushadi.
 - **Nginx IPv6 boʻlmagan serverda ham ishga tushadi.** `listen [::]:2025;` qatori IPv6 oʻchirilgan muhitda nginxʼni toʻxtatib qoʻyardi.
 - **Kesh toʻgʻri sozlandi.** Nomida xesh bor fayllar (`assets/`) bir yilga keshlanadi, `index.html` esa har safar tekshiriladi, shu sabab yangilanish darhol koʻrinadi. Ikki marta yuborilayotgan `Cache-Control` sarlavhasi olib tashlandi.
 - **Xavfsizlik sarlavhalari qoʻshildi:** `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, nginx versiyasi yashirildi.
 - **Mavjud boʻlmagan fayllarga havolalar olib tashlandi:** manifestdagi `icon-maskable-512.png` va `robots.txt` dagi `sitemap.xml`.
 - **`.webmanifest` toʻgʻri MIME turi bilan beriladi** (`application/manifest+json`).
+- **Fayllar papkalarga ajratildi:** sayt `app/` da, Nginx sozlamasi `docker/` da, skriptlar `scripts/` da, hujjatlar `docs/` da ([batafsil](docs/STRUCTURE.md)).
 - **Docker healthcheck, `PORT` oʻzgaruvchisi va avtomatik tekshiruv skripti** (`scripts/smoke-test.sh`) qoʻshildi.
 
 ## Imkoniyatlar
@@ -159,9 +165,9 @@ docker run -d --name protocol-explorer --restart unless-stopped -p 2025:2025 pro
 Tezda koʻrib chiqish uchun:
 
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 8080 -d app
 # yoki
-npx serve -s . -l 8080
+npx serve -s app -l 8080
 ```
 
 Keyin http://localhost:8080 ni oching. `python3 -m http.server` SPA fallback qilmaydi, shuning uchun bosh sahifadan boshqa manzilni toʻgʻridan-toʻgʻri ochsangiz 404 chiqadi. Ishchi server uchun Nginx yoki Dockerʼdan foydalaning.
@@ -170,11 +176,10 @@ Keyin http://localhost:8080 ni oching. `python3 -m http.server` SPA fallback qil
 
 ```bash
 sudo mkdir -p /var/www/protocol-explorer
-sudo cp -r index.html assets favicon.ico favicon.svg apple-touch-icon.png \
-  icon-192.png icon-512.png robots.txt site.webmanifest /var/www/protocol-explorer/
+sudo cp -r app/. /var/www/protocol-explorer/
 ```
 
-Keyin `nginx.conf` ni `/etc/nginx/conf.d/protocol-explorer.conf` ga koʻchiring va `server { ... }` ichida quyidagilarni oʻzgartiring:
+Keyin `docker/nginx.conf` ni `/etc/nginx/conf.d/protocol-explorer.conf` ga koʻchiring va `server { ... }` ichida quyidagilarni oʻzgartiring:
 
 ```nginx
 listen 80;                           # yoki 443 ssl
@@ -216,13 +221,13 @@ Bu Apache sozlamasi shu repoda sinab koʻrilmagan.
 | Qayerda | Nima oʻzgartiriladi |
 |---|---|
 | Hostdagi port | `PORT=8080 docker compose up -d` yoki `docker run -p 8080:2025 ...` |
-| Konteyner ichidagi port | `nginx.conf` dagi `listen 2025;`, `Dockerfile` dagi `EXPOSE 2025` va `HEALTHCHECK` manzili, `docker-compose.yml` dagi `:2025` |
+| Konteyner ichidagi port | `docker/nginx.conf` dagi `listen 2025;`, `Dockerfile` dagi `EXPOSE 2025` va `HEALTHCHECK` manzili, `docker-compose.yml` dagi `:2025` |
 
 Odatda faqat hostdagi portni oʻzgartirish kifoya.
 
 ### IPv6
 
-`nginx.conf` da `# listen [::]:2025;` qatori izohga olingan. Serveringizda IPv6 yoqilgan boʻlsa va sayt IPv6 orqali ham ochilishi kerak boʻlsa, boshidagi `#` ni olib tashlang.
+`docker/nginx.conf` da `# listen [::]:2025;` qatori izohga olingan. Serveringizda IPv6 yoqilgan boʻlsa va sayt IPv6 orqali ham ochilishi kerak boʻlsa, boshidagi `#` ni olib tashlang.
 
 ### Kesh qoidalari
 
@@ -237,7 +242,7 @@ Odatda faqat hostdagi portni oʻzgartirish kifoya.
 - Javoblarga `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` qoʻshiladi.
 - `server_tokens off;` nginx versiyasini yashiradi.
 - Nuqta bilan boshlanadigan yashirin fayllar (`.git`, `.env` va hokazo) 404 qaytaradi.
-- `index.html` ichida Content-Security-Policy bor. U inline skriptga SHA-256 xeshi orqali ruxsat beradi, shuning uchun `index.html` dagi mavzu skriptini oʻzgartirsangiz, CSP dagi xeshni ham yangilash kerak.
+- `index.html` ichida Content-Security-Policy bor. U inline skriptga SHA-256 xeshi orqali ruxsat beradi, shuning uchun `app/index.html` dagi mavzu skriptini oʻzgartirsangiz, CSP dagi xeshni ham yangilash kerak.
 - HTTPSʼni sertifikat bilan oldingi qatlamda (masalan, asosiy Nginx yoki Caddy reverse proxy) yoqish tavsiya etiladi.
 
 ### Kichik papkada joylash
@@ -247,7 +252,7 @@ Ilova domen ildiziga (`/`) moʻljallab yigʻilgan: fayllar `/assets/...` kabi ab
 ## Qanday ishlaydi
 
 ```text
-Brauzer ──► Nginx (:2025)
+Brauzer ──► Nginx (:2025, root = app/)
               ├─ /assets/*         → fayl bor boʻlsa beriladi, boʻlmasa 404
               ├─ /site.webmanifest → application/manifest+json
               ├─ /.git, /.env ...  → 404
@@ -255,8 +260,8 @@ Brauzer ──► Nginx (:2025)
 ```
 
 1. Brauzer `index.html` ni oladi. Undagi kichik inline skript saqlangan mavzuni (yorugʻ/qorongʻi) sahifa chizilishidan oldin qoʻllaydi.
-2. Asosiy JavaScript (`assets/index-*.js`) va CSS yuklanadi. Barcha protokollar, qadamlar va paketlar maʼlumoti shu fayl ichida.
-3. Inglizchadan boshqa til tanlansa, faqat oʻsha tilning fayli (masalan, `assets/uz-*.js`) yuklanadi. U inglizcha matnlarni tarjimaga almashtiradi, tarjimasi topilmagan matn inglizcha qoladi.
+2. Asosiy JavaScript (`app/assets/index-*.js`) va CSS yuklanadi. Barcha protokollar, qadamlar va paketlar maʼlumoti shu fayl ichida.
+3. Inglizchadan boshqa til tanlansa, faqat oʻsha tilning fayli (masalan, `app/assets/uz-*.js`) yuklanadi. U inglizcha matnlarni tarjimaga almashtiradi, tarjimasi topilmagan matn inglizcha qoladi.
 4. Shriftlar (Iosevka) kerakli alifbo uchungina yuklanadi: lotin, kirill, yunon yoki vyetnam.
 5. Foydalanuvchi sozlamalari `localStorage` da saqlanadi:
 
@@ -292,6 +297,7 @@ OK    200  /ixtiyoriy/yol  (SPA yo'li index.html ga qaytadi)
 OK    404  /.git/config  (.git yopiq)
 OK    /Dockerfile  (Dockerfile serverda yo'q)
 OK    /nginx.conf  (nginx.conf serverda yo'q)
+OK    /docker/nginx.conf  (docker/nginx.conf serverda yo'q)
 OK    /README.md  (README serverda yo'q)
 OK    404  /assets/yoq-fayl.js  (yo'q asset 404 beradi)
 OK    200  /assets/index-6bwMe1X5.js  (index.html ichidagi havola)
@@ -313,48 +319,51 @@ Bundan tashqari, brauzerda (Playwright, Chromium) tekshirildi: 22 tilning har bi
 
 ```text
 PROTOCOL-EXPLORER/
-├── index.html              # Ilovaning kirish sahifasi (CSP, meta, mavzu skripti)
-├── assets/                 # Vite yigʻgan fayllar (nomida xesh bor)
-│   ├── index-*.js          #   asosiy kod va barcha protokollar maʼlumoti
-│   ├── index-*.css         #   uslublar
-│   ├── shared-*.js         #   tarjimalar uchun umumiy yordamchi kod
-│   ├── uz-*.js, ru-*.js …  #   21 ta tarjima fayli (inglizcha asosiy kod ichida)
-│   └── iosevka-*.woff2     #   shriftlar (lotin, kirill, yunon, vyetnam)
-├── favicon.ico, favicon.svg, apple-touch-icon.png, icon-192.png, icon-512.png
-├── site.webmanifest        # PWA manifest
-├── robots.txt
-├── Dockerfile              # nginx:1.31-alpine asosidagi obraz
-├── docker-compose.yml      # bitta servis, PORT oʻzgaruvchisi bilan
-├── nginx.conf              # SPA fallback, kesh, xavfsizlik, gzip
-├── .dockerignore
+├── app/                    # Saytning oʻzi: shu papka veb-server ildizi boʻladi
+│   ├── index.html          #   kirish sahifasi (CSP, meta, mavzu skripti)
+│   ├── assets/             #   Vite yigʻgan JS, CSS, shriftlar, 21 ta tarjima (nomida xesh bor)
+│   ├── favicon.*, icon-*.png, apple-touch-icon.png
+│   ├── site.webmanifest    #   PWA manifest
+│   └── robots.txt
+├── docker/
+│   └── nginx.conf          # SPA fallback, kesh, xavfsizlik sarlavhalari, gzip
 ├── scripts/
-│   ├── smoke-test.sh       # avtomatik tekshiruv
-│   └── make-banner.py      # README bannerini yaratadi (faqat Python standart kutubxonasi)
-├── docs/images/            # banner va skrinshotlar
+│   ├── smoke-test.sh       # obrazni quradi va saytni avtomatik tekshiradi
+│   └── banner/             # README bannerining manbasi (HTML) va PNG yaratuvchi skript
+├── docs/
+│   ├── STRUCTURE.md        # har bir papka va qismlar qanday ishlashi haqida batafsil
+│   └── images/             # banner va skrinshotlar
+├── Dockerfile              # nginx:1.31-alpine, faqat app/ ni oladi
+├── docker-compose.yml      # bitta servis, PORT oʻzgaruvchisi bilan
+├── .dockerignore           # build kontekstiga faqat app/ va docker/nginx.conf
 ├── LICENSE
-└── README.md
+├── README.md               # oʻzbekcha
+└── README.ru.md            # ruscha
 ```
+
+Har bir papka nima uchun kerakligi va ular bir-biri bilan qanday bogʻlanishi [docs/STRUCTURE.md](docs/STRUCTURE.md) da yozilgan.
 
 ## Fayllarni yangilash
 
-**Tarjimani tuzatish.** Oʻzbekcha matnlar `assets/uz-*.js` faylida, `strings` obyektida `"inglizcha matn": "oʻzbekcha matn"` koʻrinishida turadi. `assets/` dagi fayllar bir yilga `immutable` keshlanadi, shuning uchun faylni oʻzgartirgandan keyin:
+**Tarjimani tuzatish.** Oʻzbekcha matnlar `app/assets/uz-*.js` faylida, `strings` obyektida `"inglizcha matn": "oʻzbekcha matn"` koʻrinishida turadi. `app/assets/` dagi fayllar bir yilga `immutable` keshlanadi, shuning uchun faylni oʻzgartirgandan keyin:
 
 1. Faylga yangi nom bering. Masalan, mazmunidan 8 belgili xesh olish:
    ```bash
-   python3 -c "import hashlib,base64,sys;print(base64.urlsafe_b64encode(hashlib.sha256(open(sys.argv[1],'rb').read()).digest())[:8].decode())" assets/uz-tPaG9Rml.js
+   python3 -c "import hashlib,base64,sys;print(base64.urlsafe_b64encode(hashlib.sha256(open(sys.argv[1],'rb').read()).digest())[:8].decode())" app/assets/uz-tPaG9Rml.js
    ```
-2. Eski nomni hamma joyda yangisiga almashtiring. `uz-*.js` nomi `assets/index-*.js` ichida keltirilgan, shuning uchun u fayl ham oʻzgaradi: unga ham yangi nom berib, `index.html` dagi havolani yangilang.
-3. Tekshiring: `node --check assets/uz-YANGI.js` va `sh scripts/smoke-test.sh`.
+2. Eski nomni hamma joyda yangisiga almashtiring. `uz-*.js` nomi `app/assets/index-*.js` ichida keltirilgan, shuning uchun u fayl ham oʻzgaradi: unga ham yangi nom berib, `app/index.html` dagi havolani yangilang.
+3. Tekshiring: `node --check app/assets/uz-YANGI.js` va `sh scripts/smoke-test.sh`.
 
 Agar nom oʻzgartirilmasa, ilgari saytga kirgan foydalanuvchilar eski faylni keshdan koʻrishda davom etadi.
 
 **Bannerni qayta yaratish:**
 
-```bash
-python3 scripts/make-banner.py   # docs/images/banner.svg ni yozadi
-```
+Banner `scripts/banner/banner.html` sahifasidan olinadi: fonidagi piksel toʻlqinlar canvasʼda chiziladi, shrift va koʻk rang ilovaning oʻzidan (Iosevka, `#0a78f5`). Matnni oʻsha faylda oʻzgartirib, PNGʼni qayta yarating:
 
-`banner.png` shu SVGʼdan brauzerda 2x oʻlchamda olingan rasm.
+```bash
+npm i -D playwright && npx playwright install chromium
+node scripts/banner/render.mjs   # docs/images/banner.png ni yozadi
+```
 
 ## Muammolar va yechimlar
 
@@ -362,7 +371,7 @@ python3 scripts/make-banner.py   # docs/images/banner.svg ni yozadi
 |---|---|
 | `nginx: [emerg] socket() [::]:2025 failed (97: Address family not supported by protocol)` | Serverda IPv6 oʻchirilgan, lekin `listen [::]:2025;` yoqilgan. Bu qatorni izohda qoldiring. |
 | `Bind for 0.0.0.0:2025 failed: port is already allocated` | Port band. `PORT=8080 docker compose up -d` bilan boshqa portda ishga tushiring. |
-| Sahifa oq, hech narsa chiqmayapti | Brauzer konsolini (`F12`) oching. Odatda `/assets/...` fayli 404 beradi: hamma fayl koʻchirilganini va sayt domen ildizida ochilayotganini tekshiring. `index.html` tahrirlangan boʻlsa, CSP xeshi mos kelmay qolgan boʻlishi mumkin. |
+| Sahifa oq, hech narsa chiqmayapti | Brauzer konsolini (`F12`) oching. Odatda `/assets/...` fayli 404 beradi: veb-server ildizi `app/` papkasi ekanini, hamma fayl koʻchirilganini va sayt domen ildizida ochilayotganini tekshiring. `index.html` tahrirlangan boʻlsa, CSP xeshi mos kelmay qolgan boʻlishi mumkin. |
 | Biror manzilni toʻgʻridan-toʻgʻri ochganda 404 | Serverda SPA fallback yoʻq. Nginxʼda `try_files $uri $uri/ /index.html;`, Apacheʼda yuqoridagi `.htaccess` kerak. |
 | Oʻzgarish saytda koʻrinmayapti | `index.html` keshlanmaydi, lekin `assets/` fayllari keshlanadi. Asset fayliga yangi nom bering (yuqoriga qarang) yoki `Ctrl` + `Shift` + `R` bosing. |
 | Til oʻzbekchaga oʻtmayapti | Konsolda `localStorage.setItem('protocol-explorer:lang','uz'); location.reload()`. |
@@ -373,7 +382,7 @@ python3 scripts/make-banner.py   # docs/images/banner.svg ni yozadi
 
 Bu repozitoriyda ikki xil egalikdagi fayllar bor:
 
-- **Protocol Explorer ilovasi** (`index.html`, `assets/`, ikonkalar, `site.webmanifest`, `robots.txt`) — muallifi **Dilum Sanjaya**. Bu fayllar uchun ochiq litsenziya topilmadi, shuning uchun ular MIT litsenziyasiga kirmaydi va barcha huquqlar muallifda qoladi. Ilovani jamoat oldida joylash yoki tarqatishdan oldin muallifdan ruxsat soʻrash tavsiya etiladi.
-- **Shu repoga qoʻshilgan fayllar** (`Dockerfile`, `docker-compose.yml`, `nginx.conf`, `.dockerignore`, `scripts/`, `docs/`, `README.md`) — [MIT litsenziyasi](LICENSE) ostida, © 2026 Axmatov Boburjon.
+- **Protocol Explorer ilovasi** (`app/` papkasi: `index.html`, `assets/`, ikonkalar, `site.webmanifest`, `robots.txt`) — muallifi **Dilum Sanjaya**. Bu fayllar uchun ochiq litsenziya topilmadi, shuning uchun ular MIT litsenziyasiga kirmaydi va barcha huquqlar muallifda qoladi. Ilovani jamoat oldida joylash yoki tarqatishdan oldin muallifdan ruxsat soʻrash tavsiya etiladi.
+- **Shu repoga qoʻshilgan fayllar** (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docker/`, `scripts/`, `docs/`, `README.md`, `README.ru.md`) — [MIT litsenziyasi](LICENSE) ostida, © 2026 Axmatov Boburjon.
 
 Batafsil: [LICENSE](LICENSE).
