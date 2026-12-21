@@ -57,6 +57,7 @@ check /ixtiyoriy/yol         200 "SPA yo'li index.html ga qaytadi"
 check /.git/config           404 ".git yopiq"
 not_served /Dockerfile       "FROM nginx"        "Dockerfile serverda yo'q"
 not_served /nginx.conf       "server_name"       "nginx.conf serverda yo'q"
+not_served /docker/nginx.conf "server_name"      "docker/nginx.conf serverda yo'q"
 not_served /README.md        "# Protocol"        "README serverda yo'q"
 check /assets/yoq-fayl.js    404 "yo'q asset 404 beradi"
 
@@ -71,7 +72,7 @@ for icon in $(curl -s "$BASE/site.webmanifest" | grep -o '"/[^"]*\.png"' | tr -d
 done
 
 # Sarlavhalar
-headers=$(curl -sI "$BASE/assets/$(ls assets | grep '^index-.*\.js$')")
+headers=$(curl -sI "$BASE/assets/$(ls app/assets | grep '^index-.*\.js$')")
 echo "$headers" | grep -qi 'cache-control: public, max-age=31536000, immutable' \
   && echo "OK    /assets/ uchun uzoq kesh" || { echo "XATO  /assets/ kesh sarlavhasi"; FAIL=1; }
 curl -sI "$BASE/" | grep -qi 'cache-control: no-cache' \

@@ -1,13 +1,11 @@
 FROM nginx:1.31-alpine
 
 # Nginx sozlamasi
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Faqat saytning o'z fayllari nusxalanadi: .git, README, Docker fayllari va
-# docs/ veb-serverga tushmaydi (ilgari "COPY ." bilan .git ochiq qolardi)
-COPY index.html favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png \
-     robots.txt site.webmanifest /usr/share/nginx/html/
-COPY assets /usr/share/nginx/html/assets
+# Faqat app/ papkasi (saytning o'zi) veb-serverga tushadi: .git, README,
+# Docker fayllari va docs/ obrazga kirmaydi
+COPY app/ /usr/share/nginx/html/
 
 # Fayllarni hamma o'qiy oladigan qilish
 RUN chmod -R a+rX /usr/share/nginx/html

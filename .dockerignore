@@ -1,5 +1,5 @@
-# Docker build kontekstiga kerak bo'lmagan fayllar (obrazni tezroq quradi)
-.git
-.github
-docs
-scripts
+# Docker build kontekstiga faqat kerakli narsalar yuboriladi:
+# saytning o'zi (app/) va nginx sozlamasi (docker/nginx.conf)
+*
+!app/
+!docker/nginx.conf
