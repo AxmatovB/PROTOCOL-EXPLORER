@@ -1,6 +1,6 @@
 # Loyiha tuzilishi
 
-[README](../README.md) · [Papkalar](#papkalar) · [Soʻrov yoʻli](#sorov-yoli) · [Ilova ichida](#ilova-ichida) · [Docker obrazi](#docker-obrazi) · [Tekshiruv](#tekshiruv) · [Nimani qayerda oʻzgartirish](#nimani-qayerda-ozgartirish)
+[README](../README.md) · [Papkalar](#papkalar) · [Soʻrov yoʻli](#soʻrov-yoʻli) · [Ilova ichida](#ilova-ichida) · [Docker obrazi](#docker-obrazi) · [Tekshiruv](#tekshiruv) · [Nimani qayerda oʻzgartirish](#nimani-qayerda-oʻzgartirish)
 
 Repozitoriy ikki qismdan iborat:
 
